@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
-DB=core_repo.db.tar.gz
+DB=al-repo.db.tar.gz
 SERVER=${SERVER:-https://sourcecorearch.github.io/al-repo/x86_64}
 
 LOCAL_ONLY=0

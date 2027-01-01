@@ -1,5 +1,5 @@
 #!/bin/bash
-# Firma los paquetes sin firma válida y regenera la base de datos de core_repo
+# Firma los paquetes sin firma válida y regenera la base de datos de al-repo
 # para GitHub Pages (solo paquetes locales, sin Git LFS).
 # Uso: ./update_repo.sh
 set -euo pipefail
@@ -10,8 +10,8 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 GPG_KEY="${GPG_KEY:-92696E3480C588AA04FEF7DBD7BF0FF5DE135DDD}"
 # -------------------------
 
-DB=core_repo.db.tar.gz
-FILES=core_repo.files.tar.gz
+DB=al-repo.db.tar.gz
+FILES=al-repo.files.tar.gz
 
 if (($# > 0)); then
   echo "Uso: $0" >&2
@@ -89,11 +89,11 @@ for f in "$DB" "$DB.sig" "$FILES" "$FILES.sig"; do
   mv -f -- "$tmpdir/$f" "$f"
 done
 
-rm -f -- core_repo.db core_repo.db.sig core_repo.files core_repo.files.sig
-cp -- "$DB" core_repo.db
-cp -- "$DB.sig" core_repo.db.sig
-cp -- "$FILES" core_repo.files
-cp -- "$FILES.sig" core_repo.files.sig
+rm -f -- al-repo.db al-repo.db.sig al-repo.files al-repo.files.sig
+cp -- "$DB" al-repo.db
+cp -- "$DB.sig" al-repo.db.sig
+cp -- "$FILES" al-repo.files
+cp -- "$FILES.sig" al-repo.files.sig
 
 # Borrar firmas de paquetes que ya no están.
 for sig in *.pkg.tar.zst.sig; do
