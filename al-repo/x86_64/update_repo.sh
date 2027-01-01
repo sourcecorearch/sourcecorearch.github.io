@@ -6,6 +6,15 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
+# Este directorio solo contiene paquetes <100 MB, pero el DB (core_repo.db y
+# al-repo.db) debe tener las 64 entradas, incluidos los 7 paquetes >100 MB que
+# se sirven desde R2. Por eso el DB se copia desde core_repo/x86_64 y NO se
+# regenera aquí: hacerlo borraría esas 7 entradas.
+if [[ -f /home/m4teo/core_repo/x86_64/core_repo.db.tar.gz ]]; then
+  echo "ERROR: no ejecutar update_repo.sh en Pages; copiar core_repo.db* y al-repo.db* desde /home/m4teo/core_repo/x86_64." >&2
+  exit 1
+fi
+
 # --- CONFIGURACIÓN GPG ---
 GPG_KEY="${GPG_KEY:-92696E3480C588AA04FEF7DBD7BF0FF5DE135DDD}"
 # -------------------------

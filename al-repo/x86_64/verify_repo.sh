@@ -5,6 +5,7 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 DB=al-repo.db.tar.gz
 SERVER=${SERVER:-https://sourcecorearch.github.io/al-repo/x86_64}
+FALLBACK=${FALLBACK:-https://pub-04b3c5b42a064156917ed392b1f1d587.r2.dev/core_repo/x86_64}
 
 LOCAL_ONLY=0
 FILTER='*'
@@ -60,15 +61,30 @@ while IFS=$'\t' read -r filename sha size; do
   [[ -n $filename ]] || continue
   case "$filename" in $FILTER) ;; *) continue ;; esac
   count=$((count + 1))
-  if ! check_pkg "$filename" "$sha" "$size" "local:$filename"; then
-    errors=$((errors + 1))
+  if [[ -f $filename ]]; then
+    if ! check_pkg "$filename" "$sha" "$size" "local:$filename"; then
+      errors=$((errors + 1))
+    fi
+  elif ((LOCAL_ONLY)); then
+    if ((size > 100 * 1024 * 1024)); then
+      echo "OMITIDO [local:$filename]: >100 MB, solo en R2"
+    else
+      echo "ERROR [local:$filename]: falta y no supera 100 MB"
+      errors=$((errors + 1))
+    fi
   fi
   if ((LOCAL_ONLY == 0)); then
     remote="$tmpdir/$filename"
-    if ! curl -fsSL --retry 2 -o "$remote" "$SERVER/$filename"; then
-      echo "ERROR [remoto:$filename]: no se pudo descargar de $SERVER/$filename"
+    if curl -fsSL --retry 2 -o "$remote" "$SERVER/$filename"; then
+      origin=$SERVER
+    elif curl -fsSL --retry 2 -o "$remote" "$FALLBACK/$filename"; then
+      origin=$FALLBACK
+    else
+      echo "ERROR [remoto:$filename]: no se pudo descargar de $SERVER ni de $FALLBACK"
       errors=$((errors + 1))
-    elif ! check_pkg "$remote" "$sha" "$size" "remoto:$filename"; then
+      continue
+    fi
+    if ! check_pkg "$remote" "$sha" "$size" "remoto:$filename ($origin)"; then
       errors=$((errors + 1))
     fi
   fi
